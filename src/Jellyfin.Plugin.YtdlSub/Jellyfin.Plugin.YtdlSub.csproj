@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>Jellyfin.Plugin.YtdlSub</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Jellyfin.Plugin.YtdlSub.Configuration.configPage.html" />
+    <EmbeddedResource Include="Jellyfin.Plugin.YtdlSub.Configuration.configPage.html" LogicalName="Jellyfin.Plugin.YtdlSub.Configuration.configPage.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="MediaBrowser.Common" />
+    <Reference Include="MediaBrowser.Model" />
+    <Reference Include="YamlDotNet">
+      <HintPath>../../../x/plugin/YamlDotNet.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Mvc.Core" />
+    <Reference Include="Microsoft.AspNetCore.Authorization" />
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>
