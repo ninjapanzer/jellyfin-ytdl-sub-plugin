@@ -22,6 +22,8 @@ Manage your [ytdl-sub](https://github.com/jmbannon/ytdl-sub) YouTube subscriptio
 ## Requirements
 
 - Jellyfin **12.x** (plugin version 2.x) or **10.11.x** (plugin version 1.x), installed natively on Linux with systemd. For Docker, see [Docker](#docker). The Jellyfin catalog picks the right version for your server automatically.
+
+> **Jellyfin 12 status:** the 2.x build compiles against the Jellyfin 12 packages and passes the same unit tests as the 1.x build, and the auth policy it relies on was checked against the Jellyfin 12.4 source. It has not yet been verified on a live Jellyfin 12 server; if the page or an API call misbehaves there, please open an issue with the Jellyfin log.
 - ytdl-sub set up as a systemd service (`ytdl-sub.service`, typically a oneshot run by a timer), with a config directory containing `subscriptions.yaml`.
 - An admin Jellyfin account (the plugin's API requires elevation).
 
