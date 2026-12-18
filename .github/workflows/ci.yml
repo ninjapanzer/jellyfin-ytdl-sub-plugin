@@ -17,7 +17,14 @@ jobs:
       matrix:
         line: ["10.11", "12"]
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        # actions/checkout always creates a SHA-1 repository and cannot fetch this repo's
+        # SHA-256 commit ids, so do the checkout by hand.
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --quiet --depth=1 origin "${GITHUB_SHA}"
+          git checkout --quiet FETCH_HEAD
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
@@ -32,7 +39,14 @@ jobs:
     name: Shell scripts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        # actions/checkout always creates a SHA-1 repository and cannot fetch this repo's
+        # SHA-256 commit ids, so do the checkout by hand.
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --quiet --depth=1 origin "${GITHUB_SHA}"
+          git checkout --quiet FETCH_HEAD
       - name: Syntax
         run: bash -n install.sh uninstall.sh build.sh test/jellyfin12/run.sh docs/screenshots/shoot.sh
       - name: ShellCheck
@@ -42,7 +56,14 @@ jobs:
     name: Catalog manifest
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        # actions/checkout always creates a SHA-1 repository and cannot fetch this repo's
+        # SHA-256 commit ids, so do the checkout by hand.
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --quiet --depth=1 origin "${GITHUB_SHA}"
+          git checkout --quiet FETCH_HEAD
       - name: Validate manifest.json
         run: |
           python3 - <<'PY'
