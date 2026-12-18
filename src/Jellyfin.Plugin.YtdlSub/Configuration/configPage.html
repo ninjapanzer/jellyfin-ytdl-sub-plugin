@@ -29,10 +29,20 @@
         #YtdlSubPage .ys-field { min-width: 12em; }
         #YtdlSubPage .ys-field label { display: block; opacity: .8; margin-bottom: .2em; }
         #YtdlSubPage .ys-num { text-align: right; }
+        #YtdlSubPage .ys-warn { display: none; margin: 1em 0; padding: .8em 1em; border-radius: .2em; background: rgba(230,160,0,.22); border-left: .3em solid #e6a000; }
+        #YtdlSubPage .ys-warn.ys-show { display: block; }
+        #YtdlSubPage .ys-warn pre { margin: .6em 0 0; padding: .6em; background: rgba(0,0,0,.35); border-radius: .2em; overflow-x: auto; user-select: all; }
     </style>
     <div data-role="content">
         <div class="content-primary">
             <h2 class="sectionTitle">ytdl-sub Manager</h2>
+
+            <div class="ys-warn" id="ysSetup">
+                <strong>Setup incomplete.</strong> Part of the install has to happen on the server itself:
+                <ul id="ysSetupProblems"></ul>
+                Run this on the Jellyfin server, then reload this page (the script restarts Jellyfin):
+                <pre id="ysSetupFix"></pre>
+            </div>
 
             <div class="verticalSection">
                 <h3>Status</h3>
@@ -240,6 +250,13 @@
             return Math.round(mins / 1440) + ' days ago';
         }
 
+        async function loadSetup() {
+            const s = await api('GET', 'Setup');
+            $('#ysSetupProblems').replaceChildren(...s.Problems.map((p) => el('li', { textContent: p })));
+            $('#ysSetupFix').textContent = s.FixCommand || '';
+            $('#ysSetup').classList.toggle('ys-show', !s.Ok);
+        }
+
         async function loadCookies() {
             const c = await api('GET', 'Cookies');
             const pairs = [];
@@ -309,7 +326,7 @@
             await api('PUT', 'Raw', { Content: $('#ysRaw').value });
             message('YAML saved. It is picked up on the next run.', true);
         }));
-        $('#ysRefresh').addEventListener('click', guard(async () => { await loadStatus(); await loadCookies(); }));
+        $('#ysRefresh').addEventListener('click', guard(async () => { await loadStatus(); await loadCookies(); await loadSetup(); }));
         $('#ysCookieUpload').addEventListener('click', guard(uploadCookies));
         $('#ysRun').addEventListener('click', guard(async () => {
             await api('POST', 'Run');
@@ -318,6 +335,7 @@
         }));
 
         page.addEventListener('pageshow', guard(async () => {
+            await loadSetup();
             await loadTable();
             await loadCookies();
             await pollStatus();

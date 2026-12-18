@@ -38,6 +38,7 @@ const demo = {
     FileExists: true, Modified: new Date(Date.now() - 2 * 3600e3).toISOString(), CookieCount: 21, Error: null,
     Required: [{ Name: 'SAPISID', Present: true }, { Name: '__Secure-3PSID', Present: true }, { Name: 'LOGIN_INFO', Present: true }],
   },
+  Setup: { Ok: true, Problems: [], FixCommand: '' },
   Runs: {
     Error: null, Runs: [
       { Start: '2026-12-18 06:27', Downloads: 4, BotChecks: 0, RateLimits: 0, AgeGated: 0 },
@@ -49,6 +50,10 @@ const demo = {
   },
 };
 window.ApiClient = { getUrl: (p) => p, accessToken: () => 'demo' };
+if (new URLSearchParams(location.search).has('warn')) {
+  demo.Setup = { Ok: false, FixCommand: 'curl -fsSLO https://raw.githubusercontent.com/ninjapanzer/jellyfin-ytdl-sub-plugin/main/install.sh\nsudo bash install.sh --system-only',
+    Problems: ['Jellyfin cannot write to /var/lib/ytdl-sub/config. The jellyfin user must be in the group that owns it, and the directory must be group-writable.', 'The ytdl-sub-run.path systemd unit is not active (not installed), so Run now will not start ytdl-sub.'] };
+}
 window.fetch = async (url) => new Response(JSON.stringify(demo[String(url).split('/')[1].split('?')[0]]), { status: 200 });
 window.addEventListener('load', () => {
   const page = document.querySelector('#YtdlSubPage');

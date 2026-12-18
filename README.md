@@ -13,6 +13,7 @@ Manage your [ytdl-sub](https://github.com/jmbannon/ytdl-sub) YouTube subscriptio
 - **Subscriptions table**: add, edit and remove channels with their show title, genre and preset. A raw YAML tab is there for anything the table can't express.
 - **Run now**: starts ytdl-sub immediately, and shows whether it's running, when it last ran, and when the timer fires next.
 - **Cookie health and upload**: see at a glance whether your YouTube login cookies are present and how old they are, and replace them by uploading a browser `cookies.txt` export. Only youtube.com cookies are kept, uploads missing the login cookies are refused with a clear message, and a run starts right after.
+- **Setup check**: if the one-time server setup is missing (the usual catalog-install gap), a banner explains what is wrong and shows the exact command to fix it.
 - **Recent runs**: per-run counts of downloaded videos, YouTube bot checks, rate-limits and age-gated videos, so you can tell "quiet day" from "YouTube is blocking me".
 - **Downloaded**: videos and disk usage per show folder.
 
@@ -69,8 +70,10 @@ Different paths or group? Set them in the environment, e.g. `sudo YTDL_SUB_CONFI
 1. **Dashboard → Plugins → Repositories → +** and add
    `https://raw.githubusercontent.com/ninjapanzer/jellyfin-ytdl-sub-plugin/main/manifest.json`
 2. Open the **Catalog**, install **ytdl-sub Manager**, and restart Jellyfin.
-3. Do the OS setup once (the catalog only installs the DLLs):
+3. Do the OS setup once (the catalog only installs the DLLs). The plugin page shows a warning with the exact commands if it is missing; in short:
    download `install.sh` from this repo and run `sudo bash install.sh --system-only`.
+
+![Setup warning banner](docs/screenshots/setup-warning.png)
 
 ### Uninstall
 
@@ -114,7 +117,7 @@ The plugin shells out to `systemctl` and `journalctl` and writes into the host's
 
 | Symptom | Fix |
 |---|---|
-| Saving or uploading says permission denied | `jellyfin` must be in the config directory's group, and the directory must be group-writable and setgid (`chmod g+rwxs`). Restart Jellyfin after `usermod`. |
+| The page shows a "Setup incomplete" banner, or saving/uploading says permission denied | `jellyfin` must be in the config directory's group, and the directory must be group-writable and setgid (`chmod g+rwxs`). Restart Jellyfin after `usermod`. |
 | "Recent runs" says it cannot read the journal | Re-run `install.sh --journal`, or add `jellyfin` to `systemd-journal` and restart Jellyfin. |
 | "Run now" does nothing | Check `systemctl status ytdl-sub-run.path` and that its `PathModified` matches `TriggerPath`. |
 | Plugin not listed after install | Jellyfin must be 10.11.x; check `journalctl -u jellyfin` for plugin load errors. |
@@ -130,6 +133,7 @@ All endpoints need an elevated (admin) token, under `/YtdlSub/`:
 | `GET /Raw`, `PUT /Raw` | Raw YAML |
 | `POST /Run` | Request a run |
 | `GET /Status` | Service state, next run, per-show counts |
+| `GET /Setup` | Server-side setup problems and the fix command |
 | `GET /Cookies`, `POST /Cookies?run=true` | Cookie health; replace cookies from `{ "Content": "<cookies.txt text>" }` |
 | `GET /Runs?days=2` | Per-run download / bot-check / rate-limit / age-gated tally |
 

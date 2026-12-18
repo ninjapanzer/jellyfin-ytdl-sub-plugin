@@ -140,6 +140,25 @@ public class YtdlSubController : ControllerBase
 		return await RunStatus.GetAsync(Config.ServiceName, Config.MediaPath, ct).ConfigureAwait(false);
 	}
 
+	/// <summary>Whether the OS-side setup (group access, run trigger unit) is in place; the page shows a banner if not.</summary>
+	[HttpGet("Setup")]
+	public async Task<ActionResult<SetupInfo>> GetSetup(CancellationToken ct)
+	{
+		SetupInfo info = new() { Problems = SetupCheck.CheckFiles(Config.SubscriptionsPath, Config.TriggerPath) };
+		string? unit = await SetupCheck.CheckRunUnitAsync(ct).ConfigureAwait(false);
+		if (unit != null)
+		{
+			info.Problems.Add(unit);
+		}
+
+		if (!info.Ok)
+		{
+			info.FixCommand = SetupCheck.FixCommand;
+		}
+
+		return info;
+	}
+
 	[HttpGet("Cookies")]
 	public ActionResult<CookieStatus> GetCookies()
 	{

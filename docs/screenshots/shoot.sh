@@ -10,4 +10,5 @@ shoot() { # name query width height
 }
 shoot dashboard "" 1100 1250
 shoot recent-runs "?tab=runs" 1100 1000
+shoot setup-warning "?warn=1" 1100 600
 ls -la *.png
