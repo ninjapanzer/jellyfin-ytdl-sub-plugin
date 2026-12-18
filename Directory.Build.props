@@ -1,0 +1,25 @@
+<Project>
+  <!--
+    One codebase, two Jellyfin lines. Select with -p:JellyfinLine=12 (default) or 10.11.
+    The catalog picks the newest version whose targetAbi the server satisfies, so the
+    Jellyfin 12 line has its own major version (2.x) and the 10.11 line stays 1.x.
+  -->
+  <PropertyGroup>
+    <JellyfinLine Condition="'$(JellyfinLine)' == ''">12</JellyfinLine>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JellyfinLine)' == '12'">
+    <PluginTfm>net10.0</PluginTfm>
+    <JellyfinPackageVersion>12.0.0</JellyfinPackageVersion>
+    <PluginVersion>2.0.0.0</PluginVersion>
+    <TargetAbi>12.0.0.0</TargetAbi>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JellyfinLine)' == '10.11'">
+    <PluginTfm>net9.0</PluginTfm>
+    <JellyfinPackageVersion>10.11.0</JellyfinPackageVersion>
+    <PluginVersion>1.2.0.0</PluginVersion>
+    <TargetAbi>10.11.0.0</TargetAbi>
+  </PropertyGroup>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)build/obj/$(JellyfinLine)/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

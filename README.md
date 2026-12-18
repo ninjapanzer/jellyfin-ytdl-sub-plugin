@@ -21,7 +21,7 @@ Manage your [ytdl-sub](https://github.com/jmbannon/ytdl-sub) YouTube subscriptio
 
 ## Requirements
 
-- Jellyfin **10.11** (built for `targetAbi` 10.11.0.0), installed natively on Linux with systemd. For Docker, see [Docker](#docker).
+- Jellyfin **12.x** (plugin version 2.x) or **10.11.x** (plugin version 1.x), installed natively on Linux with systemd. For Docker, see [Docker](#docker). The Jellyfin catalog picks the right version for your server automatically.
 - ytdl-sub set up as a systemd service (`ytdl-sub.service`, typically a oneshot run by a timer), with a config directory containing `subscriptions.yaml`.
 - An admin Jellyfin account (the plugin's API requires elevation).
 
@@ -45,7 +45,7 @@ The plugin runs inside Jellyfin as the `jellyfin` user, so the install also does
 
 ### From a release (recommended)
 
-Download `ytdl-sub-manager-<version>.tar.gz` and `SHA256SUMS` from the [latest release](../../releases/latest), then:
+Download `ytdl-sub-manager-<version>.tar.gz` and `SHA256SUMS` from the release matching your Jellyfin ([2.x for Jellyfin 12](../../releases), 1.x for 10.11), then:
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS
@@ -120,7 +120,7 @@ The plugin shells out to `systemctl` and `journalctl` and writes into the host's
 | The page shows a "Setup incomplete" banner, or saving/uploading says permission denied | `jellyfin` must be in the config directory's group, and the directory must be group-writable and setgid (`chmod g+rwxs`). Restart Jellyfin after `usermod`. |
 | "Recent runs" says it cannot read the journal | Re-run `install.sh --journal`, or add `jellyfin` to `systemd-journal` and restart Jellyfin. |
 | "Run now" does nothing | Check `systemctl status ytdl-sub-run.path` and that its `PathModified` matches `TriggerPath`. |
-| Plugin not listed after install | Jellyfin must be 10.11.x; check `journalctl -u jellyfin` for plugin load errors. |
+| Plugin not listed after install | Use the version for your Jellyfin (2.x for 12, 1.x for 10.11); check `journalctl -u jellyfin` for plugin load errors. |
 | Status shows "Could not query systemd" | Jellyfin runs in a container or without systemd, see [Docker](#docker). |
 
 ## API
@@ -140,13 +140,19 @@ All endpoints need an elevated (admin) token, under `/YtdlSub/`:
 ## Development
 
 ```sh
-nix shell nixpkgs#dotnet-sdk_9 -c ./build.sh    # tests + build + dist/ (tar.gz, zip, SHA256SUMS) + manifest.json
-./docs/screenshots/shoot.sh                      # regenerate screenshots (needs Chrome)
+./build.sh            # both lines: tests + build + dist/ (tar.gz, zip, SHA256SUMS), merges manifest.json
+./build.sh 12         # only the Jellyfin 12 line
+./build.sh 10.11      # only the Jellyfin 10.11 line
+./docs/screenshots/shoot.sh   # regenerate screenshots (needs Chrome)
 ```
+
+`build.sh` needs the .NET 9 and 10 SDKs; with nix it fetches them itself.
+
+**Two Jellyfin lines, one codebase.** `Directory.Build.props` selects the line with `-p:JellyfinLine=12` (default) or `10.11`: target framework, Jellyfin package version, plugin version and `targetAbi`. Jellyfin 12 builds are version 2.x (`net10.0`, Jellyfin 12.0.0 packages, `targetAbi` 12.0.0.0), 10.11 builds are 1.x (`net9.0`, 10.11.0 packages, `targetAbi` 10.11.0.0). The catalog picks the newest version whose `targetAbi` the server satisfies, which is why the two lines have different major versions. Per-line changelogs are in `changelog.json`.
 
 Layout: `src/Jellyfin.Plugin.YtdlSub/` (`Api/`, `Services/`, `Configuration/` with the embedded `configPage.html`), `tests/` (xunit), `docs/screenshots/` (demo page with a stubbed Jellyfin API and fictional data).
 
-Releasing: bump `VERSION`, `meta.json` and the `AssemblyVersion` in the csproj, run `build.sh`, commit the regenerated `manifest.json`, tag `v<version>`, and attach `dist/ytdl-sub-manager-<version>.tar.gz`, `dist/ytdl-sub-manager_<version>.zip` and `dist/SHA256SUMS` to the GitHub release. The manifest's checksum is the MD5 of that exact zip.
+Releasing a line: bump its `PluginVersion` in `Directory.Build.props` (and add a `changelog.json` entry), run `./build.sh <line>`, tag `v<version>`, create the GitHub release and attach that version's `dist/ytdl-sub-manager-<version>.tar.gz`, `dist/ytdl-sub-manager_<version>.zip` and `dist/SHA256SUMS`, and only then commit and push the regenerated `manifest.json` (otherwise the catalog briefly points at a 404). The manifest's checksum is the MD5 of that exact zip; `build.sh` never overwrites a version that is already listed, so never upload a rebuilt zip for a released version.
 
 ## License
 

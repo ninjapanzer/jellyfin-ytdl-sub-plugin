@@ -1,14 +1,10 @@
 {
   "category": "General",
-  "changelog": "Setup check: the page warns, with the exact fix command, when the server-side setup (group access, run trigger unit) is missing. 1.1.x: renamed to ytdl-sub Manager; cookie health + upload; recent-run tally.",
   "description": "Manage ytdl-sub YouTube subscriptions, cookies and runs from the dashboard.",
   "guid": "01474955-f465-45e2-b609-f9e032e8fc65",
   "name": "ytdl-sub Manager",
   "overview": "Front end for an existing ytdl-sub install: subscriptions, cookies, run status",
   "owner": "ninjapanzer",
-  "targetAbi": "10.11.0.0",
-  "timestamp": "2026-12-18T00:00:00Z",
-  "version": "1.2.0.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": []

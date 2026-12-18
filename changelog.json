@@ -1,0 +1,4 @@
+{
+  "12": "Jellyfin 12 support (.NET 10, Jellyfin 12.0.0 API). Same features as 1.2.0.0, including the setup check banner.",
+  "10.11": "Setup check: the page warns, with the exact fix command, when the server-side setup (group access, run trigger unit) is missing. 1.1.x: renamed to ytdl-sub Manager; cookie health + upload; recent-run tally."
+}
