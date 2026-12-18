@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: Build and test (Jellyfin ${{ matrix.line }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ["10.11", "12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+      - name: Test
+        run: dotnet test tests/Jellyfin.Plugin.YtdlSub.Tests -c Release -p:JellyfinLine=${{ matrix.line }}
+      - name: Build
+        run: dotnet build src/Jellyfin.Plugin.YtdlSub -c Release -p:JellyfinLine=${{ matrix.line }}
+
+  scripts:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax
+        run: bash -n install.sh uninstall.sh build.sh test/jellyfin12/run.sh docs/screenshots/shoot.sh
+      - name: ShellCheck
+        run: shellcheck -S warning install.sh uninstall.sh build.sh test/jellyfin12/run.sh docs/screenshots/shoot.sh
+
+  manifest:
+    name: Catalog manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate manifest.json
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          manifest = json.load(open("manifest.json"))
+          assert isinstance(manifest, list) and manifest, "manifest.json must be a non-empty list"
+          errors = []
+          for plugin in manifest:
+              for key in ("guid", "name", "description", "overview", "owner", "category", "versions"):
+                  if key not in plugin:
+                      errors.append(f"plugin missing {key}")
+              versions = [v["version"] for v in plugin.get("versions", [])]
+              as_tuple = lambda v: tuple(int(x) for x in v.split("."))
+              if versions != sorted(versions, key=as_tuple, reverse=True):
+                  errors.append(f"versions not newest-first: {versions}")
+              for v in plugin.get("versions", []):
+                  ver = v["version"]
+                  if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", ver):
+                      errors.append(f"{ver}: version must have four parts")
+                  if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", v.get("targetAbi", "")):
+                      errors.append(f"{ver}: targetAbi must have four parts")
+                  if not re.fullmatch(r"[0-9a-f]{32}", v.get("checksum", "")):
+                      errors.append(f"{ver}: checksum must be a 32 char MD5")
+                  want = f"/releases/download/v{ver}/ytdl-sub-manager_{ver}.zip"
+                  if not v.get("sourceUrl", "").endswith(want):
+                      errors.append(f"{ver}: sourceUrl should end with {want}")
+          if errors:
+              print("\n".join(errors)); sys.exit(1)
+          print("manifest.json OK:", [(p["name"], [v["version"] for v in p["versions"]]) for p in manifest])
+          PY
