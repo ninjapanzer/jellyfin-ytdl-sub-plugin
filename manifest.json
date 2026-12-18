@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/ninjapanzer/jellyfin-ytdl-sub-plugin/main/docs/screenshots/dashboard.png",
     "versions": [
       {
+        "version": "2.0.0.0",
+        "changelog": "Jellyfin 12 support (.NET 10, Jellyfin 12.0.0 API). Same features as 1.2.0.0, including the setup check banner.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/ninjapanzer/jellyfin-ytdl-sub-plugin/releases/download/v2.0.0.0/ytdl-sub-manager_2.0.0.0.zip",
+        "checksum": "34cd42620f23cd8cd89ef17b616ddd1d",
+        "timestamp": "2026-12-18T16:43:02Z"
+      },
+      {
         "version": "1.2.0.0",
         "changelog": "Setup check: the page warns, with the exact fix command, when the server-side setup (group access, run trigger unit) is missing. 1.1.x: renamed to ytdl-sub Manager; cookie health + upload; recent-run tally.",
         "targetAbi": "10.11.0.0",

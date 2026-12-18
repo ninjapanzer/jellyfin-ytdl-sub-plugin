@@ -23,7 +23,7 @@ Manage your [ytdl-sub](https://github.com/jmbannon/ytdl-sub) YouTube subscriptio
 
 - Jellyfin **12.x** (plugin version 2.x) or **10.11.x** (plugin version 1.x), installed natively on Linux with systemd. For Docker, see [Docker](#docker). The Jellyfin catalog picks the right version for your server automatically.
 
-> **Jellyfin 12 status:** the 2.x build compiles against the Jellyfin 12 packages and passes the same unit tests as the 1.x build, and the auth policy it relies on was checked against the Jellyfin 12.4 source. It has not yet been verified on a live Jellyfin 12 server; if the page or an API call misbehaves there, please open an issue with the Jellyfin log.
+> **Jellyfin 12 status:** the 2.x build was tested on a real Jellyfin 12.4 server (in a container, `test/jellyfin12/run.sh`): it loads and shows Active, admin-only endpoints return 401/403 for anonymous/non-admin users, and cookie upload (with filtering and the missing-cookie refusal) and the subscription save/`.bak` round trip work. The container has no systemd, so the status panel and Recent runs were only checked for their graceful "could not query" messages there; that code is identical to the 1.x build, where it runs on a real systemd host.
 - ytdl-sub set up as a systemd service (`ytdl-sub.service`, typically a oneshot run by a timer), with a config directory containing `subscriptions.yaml`.
 - An admin Jellyfin account (the plugin's API requires elevation).
 
@@ -146,6 +146,7 @@ All endpoints need an elevated (admin) token, under `/YtdlSub/`:
 ./build.sh 12         # only the Jellyfin 12 line
 ./build.sh 10.11      # only the Jellyfin 10.11 line
 ./docs/screenshots/shoot.sh   # regenerate screenshots (needs Chrome)
+test/jellyfin12/run.sh        # throwaway Jellyfin 12.4 in Docker with the 2.x zip loaded (localhost:8097, login tester / tester-pw)
 ```
 
 `build.sh` needs the .NET 9 and 10 SDKs; with nix it fetches them itself.
