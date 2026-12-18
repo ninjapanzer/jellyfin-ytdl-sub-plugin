@@ -1,6 +1,8 @@
-# ytdl-sub for Jellyfin
+# ytdl-sub Manager for Jellyfin
 
 Manage your [ytdl-sub](https://github.com/jmbannon/ytdl-sub) YouTube subscriptions from the Jellyfin dashboard. No SSH, no YAML editing, no cron fiddling.
+
+> **This is a front end for an existing ytdl-sub install, not a downloader.** It edits ytdl-sub's `subscriptions.yaml`, starts its systemd service, and manages its cookies. If you want a self-contained downloader that bundles yt-dlp, look at plugins like [Jellyfin.Plugin.YtDlpDownloader](https://github.com/Lego711/Jellyfin.Plugin.YtDlpDownloader) instead; if you run ytdl-sub already, this puts a UI on it.
 
 ![The ytdl-sub dashboard page: status, cookie health and upload, subscriptions table](docs/screenshots/dashboard.png)
 
@@ -42,15 +44,15 @@ The plugin runs inside Jellyfin as the `jellyfin` user, so the install also does
 
 ### From a release (recommended)
 
-Download `ytdl-sub-plugin-<version>.tar.gz` and `SHA256SUMS` from the [latest release](../../releases/latest), then:
+Download `ytdl-sub-manager-<version>.tar.gz` and `SHA256SUMS` from the [latest release](../../releases/latest), then:
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS
-mkdir ytdl-sub-plugin && tar xzf ytdl-sub-plugin-*.tar.gz -C ytdl-sub-plugin
-sudo bash ytdl-sub-plugin/install.sh
+mkdir ytdl-sub-manager && tar xzf ytdl-sub-manager-*.tar.gz -C ytdl-sub-manager
+sudo bash ytdl-sub-manager/install.sh
 ```
 
-This restarts Jellyfin. Afterwards, **Dashboard → Plugins** lists "ytdl-sub" and the sidebar has a "ytdl-sub" entry.
+This restarts Jellyfin. Afterwards, **Dashboard → Plugins** lists "ytdl-sub Manager" and the sidebar has a "ytdl-sub Manager" entry.
 
 Options:
 
@@ -66,7 +68,7 @@ Different paths or group? Set them in the environment, e.g. `sudo YTDL_SUB_CONFI
 
 1. **Dashboard → Plugins → Repositories → +** and add
    `https://raw.githubusercontent.com/ninjapanzer/jellyfin-ytdl-sub-plugin/main/manifest.json`
-2. Open the **Catalog**, install **ytdl-sub**, and restart Jellyfin.
+2. Open the **Catalog**, install **ytdl-sub Manager**, and restart Jellyfin.
 3. Do the OS setup once (the catalog only installs the DLLs):
    download `install.sh` from this repo and run `sudo bash install.sh --system-only`.
 
@@ -140,7 +142,7 @@ nix shell nixpkgs#dotnet-sdk_9 -c ./build.sh    # tests + build + dist/ (tar.gz,
 
 Layout: `src/Jellyfin.Plugin.YtdlSub/` (`Api/`, `Services/`, `Configuration/` with the embedded `configPage.html`), `tests/` (xunit), `docs/screenshots/` (demo page with a stubbed Jellyfin API and fictional data).
 
-Releasing: bump `VERSION`, `meta.json` and the `AssemblyVersion` in the csproj, run `build.sh`, commit the regenerated `manifest.json`, tag `v<version>`, and attach `dist/ytdl-sub-plugin-<version>.tar.gz`, `dist/ytdl-sub_<version>.zip` and `dist/SHA256SUMS` to the GitHub release. The manifest's checksum is the MD5 of that exact zip.
+Releasing: bump `VERSION`, `meta.json` and the `AssemblyVersion` in the csproj, run `build.sh`, commit the regenerated `manifest.json`, tag `v<version>`, and attach `dist/ytdl-sub-manager-<version>.tar.gz`, `dist/ytdl-sub-manager_<version>.zip` and `dist/SHA256SUMS` to the GitHub release. The manifest's checksum is the MD5 of that exact zip.
 
 ## License
 

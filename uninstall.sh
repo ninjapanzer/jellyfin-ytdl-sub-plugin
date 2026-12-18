@@ -24,8 +24,8 @@ JF_SERVICE=${JELLYFIN_SERVICE:-jellyfin}
 
 [[ $EUID -eq 0 ]] || { echo "error: run with sudo" >&2; exit 1; }
 
-echo "==> Removing $PLUGINS/ytdl-sub_*"
-rm -rf "$PLUGINS"/ytdl-sub_*
+echo "==> Removing the plugin folder(s) under $PLUGINS"
+rm -rf "$PLUGINS"/ytdl-sub_* "$PLUGINS"/"ytdl-sub Manager"_*
 
 if ((PURGE)); then
   echo "==> Purging settings and the run-trigger unit"

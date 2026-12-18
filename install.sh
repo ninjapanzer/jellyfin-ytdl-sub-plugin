@@ -54,7 +54,7 @@ if ((!SYSTEM_ONLY)); then
   [[ -f $HERE/VERSION && -d $HERE/plugin ]] || die "run this from the unpacked release (VERSION and plugin/ next to the script)"
   VERSION=$(<"$HERE/VERSION")
 fi
-PLUGIN_DIR=$PLUGINS/ytdl-sub_${VERSION:-}
+PLUGIN_DIR="$PLUGINS/ytdl-sub Manager_${VERSION:-}"
 TRIGGER=$CONFIG_DIR/.run-now
 
 echo "==> Checking prerequisites"
@@ -96,7 +96,7 @@ if ((SYSTEM_ONLY)); then
   echo "==> Skipping plugin files (--system-only)"
 else
   echo "==> Plugin files -> $PLUGIN_DIR"
-  rm -rf "$PLUGINS"/ytdl-sub_*
+  rm -rf "$PLUGINS"/ytdl-sub_* "$PLUGINS"/"ytdl-sub Manager"_*   # old (pre-1.1.1.0) and current folder names
   install -d -o "$JF_USER" -g "$JF_USER" -m 0755 "$PLUGIN_DIR"
   install -o "$JF_USER" -g "$JF_USER" -m 0644 "$HERE"/plugin/* "$PLUGIN_DIR"/
 fi
@@ -114,7 +114,7 @@ id "$JF_USER" | tr ',' '\n' | grep -q "$GROUP" && echo "$JF_USER is in group $GR
 
 cat <<EOF
 
-Done. In Jellyfin: Dashboard -> Plugins should list "ytdl-sub" ${VERSION:+$VERSION }(Active),
-and the sidebar has a "ytdl-sub" entry.
+Done. In Jellyfin: Dashboard -> Plugins should list "ytdl-sub Manager" ${VERSION:+$VERSION }(Active),
+and the sidebar has a "ytdl-sub Manager" entry.
 Remove it again with: sudo bash uninstall.sh
 EOF
