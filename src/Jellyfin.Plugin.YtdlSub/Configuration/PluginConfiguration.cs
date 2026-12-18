@@ -8,6 +8,8 @@ public class PluginConfiguration : BasePluginConfiguration
 
 	public string TriggerPath { get; set; } = "/var/lib/ytdl-sub/config/.run-now";
 
+	public string CookiesPath { get; set; } = "/var/lib/ytdl-sub/config/cookies.txt";
+
 	public string MediaPath { get; set; } = "/mnt/Backup/internet";
 
 	public string ServiceName { get; set; } = "ytdl-sub.service";

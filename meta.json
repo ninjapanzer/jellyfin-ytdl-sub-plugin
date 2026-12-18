@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "",
+  "changelog": "Cookie health + upload from the dashboard; recent-run tally.",
   "description": "Manage ytdl-sub YouTube subscriptions and trigger downloads.",
   "guid": "01474955-f465-45e2-b609-f9e032e8fc65",
   "name": "ytdl-sub",
   "overview": "ytdl-sub subscription manager",
-  "owner": "paulscoder",
+  "owner": "ninjapanzer",
   "targetAbi": "10.11.0.0",
-  "timestamp": "2026-10-25T13:59:57Z",
-  "version": "1.0.0.0",
+  "timestamp": "2026-12-18T00:00:00Z",
+  "version": "1.1.0.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": []

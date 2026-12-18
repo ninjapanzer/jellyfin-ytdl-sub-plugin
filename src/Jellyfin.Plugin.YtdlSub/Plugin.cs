@@ -27,20 +27,13 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
 	public IEnumerable<PluginPageInfo> GetPages()
 	{
-		//IL_0000: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0005: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0011: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0031: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0038: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0043: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0053: Expected Obj, but got Unknown
-		return new _003C_003Ez__ReadOnlySingleElementList<PluginPageInfo>(new PluginPageInfo
+		yield return new PluginPageInfo
 		{
-			Name = ((BasePlugin)this).Name,
-			EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.html", ((object)this).GetType().Namespace),
+			Name = Name,
+			EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.html", GetType().Namespace),
 			EnableInMainMenu = true,
 			DisplayName = "ytdl-sub",
 			MenuIcon = "subscriptions"
-		});
+		};
 	}
 }

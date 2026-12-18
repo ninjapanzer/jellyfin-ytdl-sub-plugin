@@ -43,11 +43,25 @@
                 </div>
             </div>
 
+            <div class="verticalSection">
+                <h3>YouTube cookies</h3>
+                <div class="ys-status" id="ysCookies">Loading…</div>
+                <p style="opacity:.75;margin-top:0">Export cookies.txt from a <strong>private window</strong> signed in to YouTube, close the window, then upload it here. Only youtube.com cookies are kept; the upload is not stored anywhere else. Dead cookies only break age-restricted videos; the bot-check and rate-limit columns under “Recent runs” are the real outage signal.</p>
+                <div class="ys-row">
+                    <div class="ys-field"><label for="ysCookieFile">cookies.txt export</label><input id="ysCookieFile" type="file" accept=".txt,text/plain"></div>
+                    <button is="emby-button" type="button" class="raised button-submit" id="ysCookieUpload"><span>Upload cookies and run</span></button>
+                </div>
+                <details style="margin-top:.8em"><summary style="cursor:pointer;opacity:.8">…or paste the export text</summary>
+                    <textarea id="ysCookieText" spellcheck="false" style="min-height:8em" placeholder="# Netscape HTTP Cookie File"></textarea>
+                </details>
+            </div>
+
             <div class="ys-msg" id="ysMsg"></div>
 
             <div class="ys-tabs">
                 <button is="emby-button" type="button" class="raised ys-active" data-tab="table"><span>Subscriptions</span></button>
                 <button is="emby-button" type="button" class="raised" data-tab="raw"><span>Raw YAML</span></button>
+                <button is="emby-button" type="button" class="raised" data-tab="runs"><span>Recent runs</span></button>
                 <button is="emby-button" type="button" class="raised" data-tab="channels"><span>Downloaded</span></button>
             </div>
 
@@ -74,6 +88,14 @@
                     <button is="emby-button" type="button" class="raised" id="ysRawReload"><span>Reload</span></button>
                     <button is="emby-button" type="button" class="raised button-submit" id="ysRawSave"><span>Save YAML</span></button>
                 </div>
+            </div>
+
+            <div data-pane="runs" hidden>
+                <p id="ysRunsNote" style="opacity:.75;margin-top:0">Last 2 days of runs: videos downloaded, YouTube bot-checks, rate-limits, and age-gated videos.</p>
+                <table>
+                    <thead><tr><th>Run started</th><th class="ys-num">Downloaded</th><th class="ys-num">Bot checks</th><th class="ys-num">Rate-limited</th><th class="ys-num">Age-gated</th></tr></thead>
+                    <tbody id="ysRuns"></tbody>
+                </table>
             </div>
 
             <div data-pane="channels" hidden>
@@ -211,6 +233,55 @@
             return running;
         }
 
+        function ago(iso) {
+            const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+            if (mins < 90) { return mins + ' min ago'; }
+            if (mins < 60 * 36) { return Math.round(mins / 60) + ' h ago'; }
+            return Math.round(mins / 1440) + ' days ago';
+        }
+
+        async function loadCookies() {
+            const c = await api('GET', 'Cookies');
+            const pairs = [];
+            if (c.Error) {
+                pairs.push(['Error', c.Error]);
+            } else if (!c.FileExists) {
+                pairs.push(['Cookie file', 'missing - upload an export']);
+            } else {
+                pairs.push(['Installed', ago(c.Modified) + ' (' + new Date(c.Modified).toLocaleString() + ')']);
+                pairs.push(['Cookies', String(c.CookieCount)]);
+            }
+            c.Required.forEach((r) => pairs.push([r.Name, r.Present ? 'ok' : 'MISSING']));
+            $('#ysCookies').replaceChildren(...pairs.flatMap(([k, v]) => [el('strong', { textContent: k }), el('span', { textContent: v })]));
+        }
+
+        async function loadRuns() {
+            const r = await api('GET', 'Runs');
+            const note = $('#ysRunsNote');
+            $('#ysRuns').replaceChildren(...r.Runs.map((x) => el('tr', {}, [
+                el('td', { textContent: x.Start }),
+                el('td', { className: 'ys-num', textContent: x.Downloads }),
+                el('td', { className: 'ys-num', textContent: x.BotChecks }),
+                el('td', { className: 'ys-num', textContent: x.RateLimits }),
+                el('td', { className: 'ys-num', textContent: x.AgeGated }),
+            ])));
+            note.textContent = r.Error
+                ? 'Cannot read the ytdl-sub journal: ' + r.Error + ' (the jellyfin user needs to be in the systemd-journal group).'
+                : r.Runs.length === 0 ? 'No runs in the last 2 days.' : 'Last 2 days of runs, newest first: videos downloaded, YouTube bot-checks, rate-limits, and age-gated videos.';
+        }
+
+        async function uploadCookies() {
+            const file = $('#ysCookieFile').files[0];
+            const content = file ? await file.text() : $('#ysCookieText').value;
+            if (!content.trim()) { throw new Error('Choose a cookies.txt export or paste its text first.'); }
+            const res = await api('POST', 'Cookies?run=true', { Content: content });
+            $('#ysCookieFile').value = '';
+            $('#ysCookieText').value = '';
+            message('Installed ' + res.Installed + ' youtube.com cookies and requested a run.', true);
+            await loadCookies();
+            setTimeout(guard(pollStatus), 3000);
+        }
+
         function guard(fn) {
             return async () => { try { await fn(); } catch (e) { message(e.message, false); } };
         }
@@ -228,6 +299,7 @@
             if (b.dataset.tab === 'raw') { await loadRaw(); }
             if (b.dataset.tab === 'table') { await loadTable(); }
             if (b.dataset.tab === 'channels') { await loadStatus(); }
+            if (b.dataset.tab === 'runs') { await loadRuns(); }
         })));
 
         $('#ysAdd').addEventListener('click', () => addRow().querySelector('.ys-name').focus());
@@ -237,7 +309,8 @@
             await api('PUT', 'Raw', { Content: $('#ysRaw').value });
             message('YAML saved. It is picked up on the next run.', true);
         }));
-        $('#ysRefresh').addEventListener('click', guard(loadStatus));
+        $('#ysRefresh').addEventListener('click', guard(async () => { await loadStatus(); await loadCookies(); }));
+        $('#ysCookieUpload').addEventListener('click', guard(uploadCookies));
         $('#ysRun').addEventListener('click', guard(async () => {
             await api('POST', 'Run');
             message('Run requested. Status updates every 10 seconds while it runs.', true);
@@ -246,6 +319,7 @@
 
         page.addEventListener('pageshow', guard(async () => {
             await loadTable();
+            await loadCookies();
             await pollStatus();
         }));
         page.addEventListener('pagehide', () => clearTimeout(pollTimer));

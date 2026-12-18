@@ -2,8 +2,15 @@
 # Install the ytdl-sub Jellyfin plugin on the media server.
 # Expects to be run from an unpacked release tarball (plugin/ next to this script).
 #
-#   sudo bash install.sh
+#   sudo bash install.sh [--journal]
+#
+#   --journal  also add jellyfin to group systemd-journal so the "Recent runs"
+#              tab can read the ytdl-sub journal (grants read access to ALL
+#              system logs; skip it and that tab just says it cannot read them)
 set -euo pipefail
+
+JOURNAL=0
+[[ ${1:-} == --journal ]] && JOURNAL=1
 
 [[ $EUID -eq 0 ]] || { echo "Run with sudo." >&2; exit 1; }
 
@@ -15,6 +22,11 @@ TRIGGER=$CONFIG_DIR/.run-now
 
 echo "==> Jellyfin may edit subscriptions (group ytdl-sub)"
 usermod -aG ytdl-sub jellyfin
+
+if ((JOURNAL)); then
+  echo "==> Jellyfin may read the journal (group systemd-journal)"
+  usermod -aG systemd-journal jellyfin
+fi
 
 echo "==> Trigger file and path unit"
 [[ -e $TRIGGER ]] || install -o ytdl-sub -g ytdl-sub -m 0664 /dev/null "$TRIGGER"

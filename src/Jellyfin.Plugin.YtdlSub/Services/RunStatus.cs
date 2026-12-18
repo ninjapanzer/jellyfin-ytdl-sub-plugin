@@ -53,7 +53,7 @@ public static class RunStatus
 
 	private static async Task<Dictionary<string, string>> ShowAsync(string unit, string properties, CancellationToken ct)
 	{
-		ProcessStartInfo startInfo = new ProcessStartInfo("systemctl", new _003C_003Ez__ReadOnlyArray<string>(new string[4] { "show", unit, "-p", properties }))
+		ProcessStartInfo startInfo = new ProcessStartInfo("systemctl", new[] { "show", unit, "-p", properties })
 		{
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
