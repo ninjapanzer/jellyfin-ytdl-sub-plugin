@@ -5,6 +5,9 @@
     <RootNamespace>Jellyfin.Plugin.YtdlSub</RootNamespace>
     <Nullable>enable</Nullable>
     <NoWarn>CS8600</NoWarn>
+    <!-- SourceLink cannot read sha256 git repos, and the plugin does not embed source info -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
     <ImplicitUsings>disable</ImplicitUsings>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AssemblyVersion>1.1.0.0</AssemblyVersion>

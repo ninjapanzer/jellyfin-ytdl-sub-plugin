@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "01474955-f465-45e2-b609-f9e032e8fc65",
+    "name": "ytdl-sub",
+    "description": "Manage ytdl-sub YouTube subscriptions and trigger downloads.",
+    "overview": "ytdl-sub subscription manager",
+    "owner": "ninjapanzer",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/ninjapanzer/jellyfin-ytdl-sub-plugin/main/docs/screenshots/dashboard.png",
+    "versions": [
+      {
+        "version": "1.1.0.0",
+        "changelog": "Cookie health + upload from the dashboard; recent-run tally.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/ninjapanzer/jellyfin-ytdl-sub-plugin/releases/download/v1.1.0.0/ytdl-sub_1.1.0.0.zip",
+        "checksum": "4f4d92fb957469821bf9ceed4b986ef9",
+        "timestamp": "2026-12-18T16:04:20Z"
+      }
+    ]
+  }
+]
